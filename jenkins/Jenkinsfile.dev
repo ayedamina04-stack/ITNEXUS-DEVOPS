@@ -1,0 +1,30 @@
+pipeline {
+  agent any
+  stages {
+    stage('Checkout') {
+      steps { checkout scm }
+    }
+    stage('Setup') {
+      steps { echo 'Setup...' }
+    }
+    stage('Build') {
+      steps { bat 'docker build -t frontend:%BUILD_NUMBER% ./frontend' }
+    }
+    stage('Run (Docker)') {
+      steps {
+        bat 'docker rm -f front-test || exit /b 0'
+        bat 'docker run -d --name front-test -p 8083:80 frontend:%BUILD_NUMBER%'
+        bat 'curl --retry 10 --retry-delay 2 --retry-all-errors --retry-connrefused http://localhost:8083'
+      }
+    }
+    stage('Smoke Test') {
+      steps { echo 'membre 4' }
+    }
+    stage('Archive Artifacts') {
+      steps { echo 'membre 4' }
+    }
+  }
+  post {
+    always { bat 'docker rm -f front-test || exit /b 0' }
+  }
+}
