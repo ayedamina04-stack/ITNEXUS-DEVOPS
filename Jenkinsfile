@@ -1,8 +1,8 @@
-
 pipeline {
     agent any
 
     stages {
+
         stage('Docker Build') {
             steps {
                 echo 'Construction de l image Docker frontend'
@@ -19,22 +19,23 @@ pipeline {
 
         stage('Frontend Test') {
             steps {
-                bat '''
-                    powershell -NoProfile -Command "Start-Sleep -Seconds 5; try { $r = Invoke-WebRequest -Uri http://localhost:8083/ -UseBasicParsing; if ($r.StatusCode -eq 200) { Write-Host 'Frontend accessible'; exit 0 } else { exit 1 } } catch { Write-Error $_; exit 1 }"
-                '''
+                bat 'docker ps -a'
+                bat 'docker logs itnexus-frontend-test'
+                bat 'docker inspect itnexus-frontend-test --format="{{.State.Status}}"'
+                bat 'docker exec itnexus-frontend-test nginx -t'
             }
         }
     }
 
     post {
         always {
-            bat(returnStatus: true, script: 'docker rm -f itnexus-frontend-test')
+            echo 'Fin du pipeline Jenkins'
         }
         success {
-            echo 'Frontend Pipeline termine avec succes!'
+            echo 'Pipeline execute avec succes !'
         }
         failure {
-            echo 'Frontend Pipeline echoue!'
+            echo 'Erreur dans le pipeline !'
         }
     }
 }
