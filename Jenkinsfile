@@ -3,55 +3,32 @@ pipeline {
     agent any
 
     stages {
-        stage('Checkout') {
-            steps {
-                echo 'Code source récupéré depuis GitHub'
-                checkout scm
-            }
-        }
-
-        stage('Install Dependencies') {
-            steps {
-                dir('frontend') {
-                    sh 'npm ci'
-                }
-            }
-        }
-
-        stage('Frontend Build') {
-            steps {
-                dir('frontend') {
-                    sh 'npm run build'
-                }
-            }
-        }
-
         stage('Docker Build') {
             steps {
-                sh 'docker build -t itnexus-frontend ./frontend'
+                echo 'Construction de l image Docker frontend'
+                bat 'docker build -t itnexus-frontend ./frontend'
             }
         }
 
         stage('Docker Run') {
             steps {
-                sh '''
-                    docker rm -f itnexus-frontend-test || true
-                    docker run -d --name itnexus-frontend-test \
-                        -p 8081:80 itnexus-frontend
-                '''
+                bat 'docker rm -f itnexus-frontend-test 2>NUL'
+                bat 'docker run -d --name itnexus-frontend-test -p 8081:80 itnexus-frontend'
             }
         }
 
         stage('Frontend Test') {
             steps {
-                sh 'curl -f http://localhost:8081/'
+                bat '''
+                    powershell -NoProfile -Command "Start-Sleep -Seconds 5; try { $r = Invoke-WebRequest -Uri http://localhost:8081/ -UseBasicParsing; if ($r.StatusCode -eq 200) { Write-Host 'Frontend accessible'; exit 0 } else { exit 1 } } catch { Write-Error $_; exit 1 }"
+                '''
             }
         }
     }
 
     post {
         always {
-            sh 'docker rm -f itnexus-frontend-test || true'
+            bat(returnStatus: true, script: 'docker rm -f itnexus-frontend-test')
         }
         success {
             echo 'Frontend Pipeline termine avec succes!'
