@@ -1,0 +1,107 @@
+
+pipeline {
+    agent any
+
+    options {
+        timestamps()
+        disableConcurrentBuilds()
+    }
+
+    stages {
+
+        stage('Check Version Tag') {
+            steps {
+                script {
+                    def versionTag = env.TAG_NAME ?: env.GIT_TAG ?: ''
+
+                    if (!(versionTag ==~ /^v\d+\.\d+\.\d+$/)) {
+                        error("Tag invalide : ${versionTag}. Format attendu : v1.0.0")
+                    }
+
+                    echo "Version detectee : ${versionTag}"
+                }
+            }
+        }
+
+        stage('Parallel Builds') {
+            parallel {
+                stage('Build Node 20') {
+                    agent {
+                        docker {
+                            image 'node:20-alpine'
+                            reuseNode true
+                        }
+                    }
+                    stages {
+                        stage('Install and Build Node 20') {
+                            steps {
+                                dir('frontend') {
+                                    sh 'npm ci'
+                                    sh 'npm run build'
+                                }
+                                dir('backend') {
+                                    sh 'npm ci'
+                                    sh 'node --check app.js'
+                                }
+                            }
+                        }
+                    }
+                }
+
+                stage('Build Node 22') {
+                    agent {
+                        docker {
+                            image 'node:22-alpine'
+                            reuseNode true
+                        }
+                    }
+                    stages {
+                        stage('Install and Build Node 22') {
+                            steps {
+                                dir('frontend') {
+                                    sh 'npm ci'
+                                    sh 'npm run build'
+                                }
+                                dir('backend') {
+                                    sh 'npm ci'
+                                    sh 'node --check app.js'
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        stage('Frontend Quality Check') {
+            agent {
+                docker {
+                    image 'node:22-alpine'
+                    reuseNode true
+                }
+            }
+            steps {
+                dir('frontend') {
+                    sh 'npm ci'
+                    sh 'npm run lint'
+                }
+            }
+        }
+
+        stage('Archive Versioned Build') {
+            steps {
+                archiveArtifacts artifacts: 'frontend/dist/**',
+                                 allowEmptyArchive: false
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Build versionne termine avec succes.'
+        }
+        failure {
+            echo 'Echec du build versionne.'
+        }
+    }
+}
