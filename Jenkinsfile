@@ -15,7 +15,7 @@ pipeline {
                 echo 'Verification de Node.js et npm'
                 bat 'node --version'
                 bat 'npm --version'
-                bat 'set "PATH=C:/Users/dell/AppData/Local/Programs/DockerDesktop/resources/bin;%PATH%" && docker --version'
+                bat 'set "PATH=C:/Users/dell/AppData/Local/Programs/DockerDesktop/resources/bin;%PATH%" && docker --version && docker ps'
             }
         }
 
