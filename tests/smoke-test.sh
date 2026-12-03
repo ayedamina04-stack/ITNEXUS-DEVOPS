@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # URL du backend
-BASE_URL="http://localhost:5000"
+BASE_URL="http://localhost:5002"
 
 # Compteur des tests
 PASSED=0
