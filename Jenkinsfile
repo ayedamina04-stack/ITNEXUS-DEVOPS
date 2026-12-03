@@ -58,9 +58,6 @@ pipeline {
 
         // 6. Sauvegarder les logs comme Artifacts
         stage('Archive Artifacts') {
-            when {
-                always()
-            }
             steps {
                 bat '''
                     if not exist reports mkdir reports
