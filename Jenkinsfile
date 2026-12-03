@@ -1,7 +1,9 @@
+
 pipeline {
     agent any
 
     stages {
+
         stage('Checkout') {
             steps {
                 echo 'Recuperation du projet ITNEXUS-DEVOPS'
@@ -19,7 +21,7 @@ pipeline {
 
         stage('Build') {
             steps {
-                echo 'Installation et build du backend'
+                echo 'Installation des dependances backend'
                 dir('backend') {
                     bat 'npm install'
                 }
@@ -28,6 +30,15 @@ pipeline {
                 dir('frontend') {
                     bat 'npm install'
                     bat 'npm run build'
+                }
+            }
+        }
+
+        stage('Quality Check') {
+            steps {
+                echo 'Verification de la qualite du code frontend'
+                dir('frontend') {
+                    bat 'npm run lint'
                 }
             }
         }
@@ -46,7 +57,9 @@ pipeline {
 
         stage('Archive Artifacts') {
             steps {
-                archiveArtifacts artifacts: 'frontend/dist/**', allowEmptyArchive: true
+                echo 'Archivage des fichiers de production'
+                archiveArtifacts artifacts: 'frontend/dist/**',
+                                 allowEmptyArchive: true
             }
         }
     }
