@@ -1,0 +1,147 @@
+
+pipeline {
+    agent any
+
+    options {
+        timestamps()
+        disableConcurrentBuilds()
+    }
+
+    parameters {
+        string(
+            name: 'VERSION_TAG',
+            defaultValue: '',
+            description: 'Version Git a construire (exemple : v1.0.0)'
+        )
+    }
+
+    stages {
+
+        stage('Check Version Tag') {
+            steps {
+                script {
+                    def versionTag = params.VERSION_TAG?.trim()
+
+                    if (!versionTag) {
+                        versionTag = env.TAG_NAME ?: env.GIT_TAG ?: ''
+                    }
+
+                    if (!(versionTag ==~ /^v\d+\.\d+\.\d+$/)) {
+                        error("Tag invalide : ${versionTag}. Format attendu : v1.0.0")
+                    }
+
+                    env.VERSION_TAG = versionTag
+                    echo "Version detectee : ${versionTag}"
+                }
+            }
+        }
+
+        stage('Parallel Builds') {
+            parallel {
+
+                stage('Build Node 20') {
+                    steps {
+                        ws("${env.WORKSPACE}@node20") {
+                            deleteDir()
+
+                            checkout([
+                                $class: 'GitSCM',
+                                branches: [[name: "refs/tags/${env.VERSION_TAG}"]],
+                                userRemoteConfigs: [[
+                                    url: 'https://github.com/ayedamina04-stack/ITNEXUS-DEVOPS.git'
+                                ]]
+                            ])
+
+                            nodejs(nodeJSInstallationName: 'NodeJS-20') {
+                                dir('frontend') {
+                                    bat 'npm ci'
+                                    bat 'npm run build'
+                                }
+
+                                dir('backend') {
+                                    bat 'npm ci'
+                                    bat 'node --check app.js'
+                                }
+                            }
+                        }
+                    }
+                }
+
+                stage('Build Node 22') {
+                    steps {
+                        ws("${env.WORKSPACE}@node22") {
+                            deleteDir()
+
+                            checkout([
+                                $class: 'GitSCM',
+                                branches: [[name: "refs/tags/${env.VERSION_TAG}"]],
+                                userRemoteConfigs: [[
+                                    url: 'https://github.com/ayedamina04-stack/ITNEXUS-DEVOPS.git'
+                                ]]
+                            ])
+
+                            nodejs(nodeJSInstallationName: 'NodeJS-22') {
+                                dir('frontend') {
+                                    bat 'npm ci'
+                                    bat 'npm run build'
+                                }
+
+                                dir('backend') {
+                                    bat 'npm ci'
+                                    bat 'node --check app.js'
+                                }
+                            }
+
+                            stash name: 'frontend-dist',
+                                  includes: 'frontend/dist/**'
+                        }
+                    }
+                }
+            }
+        }
+
+        stage('Frontend Quality Check') {
+            steps {
+                ws("${env.WORKSPACE}@quality") {
+                    deleteDir()
+
+                    checkout([
+                        $class: 'GitSCM',
+                        branches: [[name: "refs/tags/${env.VERSION_TAG}"]],
+                        userRemoteConfigs: [[
+                            url: 'https://github.com/ayedamina04-stack/ITNEXUS-DEVOPS.git'
+                        ]]
+                    ])
+
+                    nodejs(nodeJSInstallationName: 'NodeJS-22') {
+                        dir('frontend') {
+                            bat 'npm ci'
+                            bat 'npm run lint'
+                        }
+                    }
+                }
+            }
+        }
+
+        stage('Archive Versioned Build') {
+            steps {
+                unstash 'frontend-dist'
+
+                archiveArtifacts(
+                    artifacts: 'frontend/dist/**',
+                    allowEmptyArchive: false
+                )
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Build versionne termine avec succes.'
+        }
+
+        failure {
+            echo 'Echec du build versionne.'
+        }
+    }
+}

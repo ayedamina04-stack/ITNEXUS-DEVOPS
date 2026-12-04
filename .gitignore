@@ -1,0 +1,13 @@
+
+# Fichiers secrets
+.env
+.env.*
+!.env.example
+
+# Dépendances et fichiers générés
+**/node_modules/
+**/dist/
+
+# Fichiers système
+.DS_Store
+Thumbs.db
