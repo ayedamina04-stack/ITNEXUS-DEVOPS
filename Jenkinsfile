@@ -46,9 +46,10 @@ pipeline {
 
         stage('Run') {
             steps {
-                echo 'Demarrage des services Docker Compose'
-                bat 'set "PATH=C:/Users/dell/AppData/Local/Programs/DockerDesktop/resources/bin;%PATH%" && docker compose up -d --build'
-            }
+            echo 'Demarrage des services Docker Compose'
+            bat 'set "PATH=C:/Users/dell/AppData/Local/Programs/DockerDesktop/resources/bin;%PATH%" && docker-compose up -d --build'
+    }
+}
         }
 
         stage('Smoke Test') {
