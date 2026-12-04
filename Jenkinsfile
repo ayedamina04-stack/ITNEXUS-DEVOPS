@@ -54,7 +54,7 @@ pipeline {
         stage('Smoke Test') {
             steps {
                 echo 'Execution des 5 tests automatiques'
-                bat '"C:\\Program Files\\Git\\usr\\bin\\bash.exe" -c "BASE_URL=http://localhost:5002 bash tests/smoke-test.sh"'
+                bat '"C:\\Program Files\\Git\\usr\\bin\\bash.exe" -c "export BASE_URL=http://localhost:5002; source tests/smoke-test.sh"'
             }
         }
 
