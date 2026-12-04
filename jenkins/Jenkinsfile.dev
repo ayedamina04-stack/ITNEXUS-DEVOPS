@@ -1,0 +1,65 @@
+
+pipeline {
+    agent any
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Setup') {
+            steps {
+                echo 'Setup...'
+                bat 'set "PATH=C:/Users/dell/AppData/Local/Programs/DockerDesktop/resources/bin;%PATH%" && docker --version'
+                bat 'node --version'
+                bat 'npm --version'
+            }
+        }
+
+        stage('Build') {
+            steps {
+                echo 'Building frontend...'
+
+                bat 'cd frontend && npm ci && npm run build'
+
+                bat 'set "PATH=C:/Users/dell/AppData/Local/Programs/DockerDesktop/resources/bin;%PATH%" && docker build -t frontend:%BUILD_NUMBER% ./frontend'
+            }
+        }
+
+        stage('Run (Docker)') {
+            steps {
+                bat 'set "PATH=C:/Users/dell/AppData/Local/Programs/DockerDesktop/resources/bin;%PATH%" && docker rm -f front-test || exit /b 0'
+
+                bat 'set "PATH=C:/Users/dell/AppData/Local/Programs/DockerDesktop/resources/bin;%PATH%" && docker run -d --name front-test -p 8083:80 frontend:%BUILD_NUMBER%'
+
+                bat 'curl --retry 10 --retry-delay 2 --retry-all-errors --retry-connrefused http://localhost:8083'
+            }
+        }
+
+        stage('Smoke Test') {
+            steps {
+                echo 'Testing frontend availability...'
+
+                bat 'curl -f -s -o NUL http://localhost:8083 && echo Smoke Test Passed!'
+            }
+        }
+
+        stage('Archive Artifacts') {
+            steps {
+                echo 'Archiving frontend build artifacts...'
+
+                archiveArtifacts artifacts: 'frontend/dist/**',
+                                 allowEmptyArchive: false,
+                                 fingerprint: true
+            }
+        }
+    }
+
+    post {
+        always {
+            bat 'set "PATH=C:/Users/dell/AppData/Local/Programs/DockerDesktop/resources/bin;%PATH%" && docker rm -f front-test || exit /b 0'
+        }
+    }
+}
