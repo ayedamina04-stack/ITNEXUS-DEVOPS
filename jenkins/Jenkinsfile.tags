@@ -2,12 +2,20 @@
 pipeline {
     agent any
 
+    parameters {
+        string(
+            name: 'TAG_NAME',
+            defaultValue: 'v1.0.0',
+            description: 'Version du tag à construire'
+        )
+    }
+
     stages {
 
         stage('Checkout') {
             steps {
                 checkout scm
-                echo "Building tag: ${env.TAG_NAME}"
+                echo "Building tag: ${params.TAG_NAME}"
             }
         }
 
@@ -19,13 +27,13 @@ pipeline {
 
         stage('Build Backend') {
             steps {
-                bat 'set "PATH=C:/Users/dell/AppData/Local/Programs/DockerDesktop/resources/bin;%PATH%" && docker build -t itnexus-backend:%TAG_NAME% ./backend'
+                bat "set \"PATH=C:/Users/dell/AppData/Local/Programs/DockerDesktop/resources/bin;%PATH%\" && docker build -t itnexus-backend:${params.TAG_NAME} ./backend"
             }
         }
 
         stage('Archive Artifacts') {
             steps {
-                echo 'Tag build completed successfully.'
+                echo "Tag build completed: ${params.TAG_NAME}"
             }
         }
     }
