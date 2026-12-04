@@ -11,7 +11,7 @@ echo "======================================"
 echo ""
 echo "[TEST 1] Verification du Backend..."
 
-BACKEND_RESPONSE=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:5000/)
+BACKEND_RESPONSE=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:5002/)
 
 if [ "$BACKEND_RESPONSE" = "200" ]; then
     echo "PASS : Backend accessible (HTTP 200)"
@@ -24,7 +24,7 @@ fi
 echo ""
 echo "[TEST 2] Verification du Frontend..."
 
-FRONTEND_RESPONSE=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8085/)
+FRONTEND_RESPONSE=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8082/)
 
 if [ "$FRONTEND_RESPONSE" = "200" ]; then
     echo "PASS : Frontend accessible (HTTP 200)"
@@ -37,7 +37,7 @@ fi
 echo ""
 echo "[TEST 3] Verification du proxy Nginx vers Backend..."
 
-PROXY_RESPONSE=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8085/users)
+PROXY_RESPONSE=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8082/auth/me)
 
 if [ "$PROXY_RESPONSE" = "401" ]; then
     echo "PASS : Nginx transmet la requete au Backend (HTTP 401 attendu)"
