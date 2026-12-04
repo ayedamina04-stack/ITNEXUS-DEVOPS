@@ -3,7 +3,6 @@ pipeline {
     agent any
 
     stages {
-
         stage('Checkout') {
             steps {
                 echo 'Recuperation du projet ITNEXUS-DEVOPS'
@@ -53,7 +52,7 @@ pipeline {
 
         stage('Smoke Test') {
             steps {
-                echo 'Execution des 5 tests automatiques'
+                echo 'Execution des tests automatiques'
                 bat '"C:\\Program Files\\Git\\usr\\bin\\bash.exe" -c "export BASE_URL=http://localhost:5002; source tests/smoke-test.sh"'
             }
         }
