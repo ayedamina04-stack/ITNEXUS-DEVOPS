@@ -5,7 +5,7 @@ services:
     container_name: itnexus-mysql
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-DevRoot123!}
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD doit etre defini dans .env}
       MYSQL_DATABASE: itnexus_tn
     ports:
       - "3306:3306"
@@ -30,11 +30,11 @@ services:
       NODE_ENV: production
       PORT: 5000
       CLIENT_URL: http://localhost
-      JWT_SECRET: ${JWT_SECRET:-dev-secret-change-me}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET doit etre defini dans .env}
       DB_HOST: mysql
       DB_PORT: 3306
       DB_USER: root
-      DB_PASSWORD: ${DB_PASSWORD:-DevRoot123!}
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD doit etre defini dans .env}
       DB_NAME: itnexus_tn
       DB_SYNC: "true"
     ports:
