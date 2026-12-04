@@ -1,0 +1,32 @@
+
+pipeline {
+    agent any
+
+    stages {
+
+        stage('Checkout') {
+            steps {
+                checkout scm
+                echo "Building tag: ${env.TAG_NAME}"
+            }
+        }
+
+        stage('Setup') {
+            steps {
+                bat 'set "PATH=C:/Users/dell/AppData/Local/Programs/DockerDesktop/resources/bin;%PATH%" && docker --version'
+            }
+        }
+
+        stage('Build Backend') {
+            steps {
+                bat 'set "PATH=C:/Users/dell/AppData/Local/Programs/DockerDesktop/resources/bin;%PATH%" && docker build -t itnexus-backend:%TAG_NAME% ./backend'
+            }
+        }
+
+        stage('Archive Artifacts') {
+            steps {
+                echo 'Tag build completed successfully.'
+            }
+        }
+    }
+}
