@@ -1,6 +1,6 @@
 # ITNEXUS TN
 ### Tunisia's IT News & Events Platform
-
+## c'est une palteforme de education et teleco
 **Project:** ITNEXUS TN  
 **Repository:** [itnexus-tn](https://github.com/ayedamina04-stack/itnexus-tn)  
 **Stack:** MySQL, Express.js, React, Node.js
