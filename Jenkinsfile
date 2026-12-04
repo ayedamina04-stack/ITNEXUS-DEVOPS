@@ -2,6 +2,11 @@
 pipeline {
     agent any
 
+    environment {
+        DB_PASSWORD = credentials('db-password')
+        JWT_SECRET = credentials('jwt-secret')
+    }
+
     options {
         buildDiscarder(logRotator(
             numToKeepStr: '10',
@@ -67,7 +72,7 @@ pipeline {
         stage('Archive Artifacts') {
             steps {
                 archiveArtifacts artifacts: 'frontend/dist/**',
-                    allowEmptyArchive: true
+                    allowEmptyArchive: false
             }
         }
     }
