@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -45,13 +46,15 @@ pipeline {
 
         stage('Run') {
             steps {
-                echo 'Docker sera configure ici'
+                echo 'Demarrage des services Docker Compose'
+                bat 'set "PATH=C:/Users/dell/AppData/Local/Programs/DockerDesktop/resources/bin;%PATH%" && docker compose up -d --build'
             }
         }
 
         stage('Smoke Test') {
             steps {
-                echo 'Execution des tests du membre 4'
+                echo 'Execution des 5 tests automatiques'
+                bat '"C:\\Program Files\\Git\\usr\\bin\\bash.exe" -c "BASE_URL=http://localhost:5002 bash tests/smoke-test.sh"'
             }
         }
 
@@ -60,6 +63,12 @@ pipeline {
                 archiveArtifacts artifacts: 'frontend/dist/**',
                     allowEmptyArchive: true
             }
+        }
+    }
+
+    post {
+        always {
+            echo 'Fin du pipeline ITNEXUS-DEVOPS'
         }
     }
 }

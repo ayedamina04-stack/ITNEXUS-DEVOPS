@@ -1,0 +1,45 @@
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: itnexus-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: itnexus_dev_password
+      MYSQL_DATABASE: itnexus_tn
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  backend:
+    build: ./backend
+    container_name: itnexus-backend
+    restart: always
+    ports:
+      - "5002:5000"
+    environment:
+      PORT: 5000
+      CLIENT_URL: http://localhost:8082
+      JWT_SECRET: itnexus_dev_secret
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASSWORD: itnexus_dev_password
+      DB_NAME: itnexus_tn
+      DB_SYNC: "true"
+    depends_on:
+      - mysql
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: itnexus-frontend
+    restart: always
+    ports:
+      - "8082:80"
+    depends_on:
+      - backend
+
+volumes:
+  mysql_data:

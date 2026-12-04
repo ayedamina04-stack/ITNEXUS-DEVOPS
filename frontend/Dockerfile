@@ -4,6 +4,9 @@ FROM node:22-alpine AS build
 
 WORKDIR /app
 
+ARG VITE_API_URL=http://localhost:5002
+ENV VITE_API_URL=$VITE_API_URL
+
 # Copier les fichiers de dépendances
 COPY package*.json ./
 
