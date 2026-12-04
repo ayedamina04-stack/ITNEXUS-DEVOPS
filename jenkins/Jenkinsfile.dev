@@ -25,20 +25,25 @@ pipeline {
         stage('Run (Docker)') {
             steps {
                 bat 'set "PATH=C:/Users/dell/AppData/Local/Programs/DockerDesktop/resources/bin;%PATH%" && docker rm -f front-test || exit /b 0'
+
                 bat 'set "PATH=C:/Users/dell/AppData/Local/Programs/DockerDesktop/resources/bin;%PATH%" && docker run -d --name front-test -p 8083:80 frontend:%BUILD_NUMBER%'
+
                 bat 'curl --retry 10 --retry-delay 2 --retry-all-errors --retry-connrefused http://localhost:8083'
             }
         }
 
         stage('Smoke Test') {
             steps {
-                echo 'membre 4 - Smoke Test'
+                echo 'Testing frontend availability...'
+                bat 'curl -f -s -o NUL -w "HTTP Status: %{http_code}" http://localhost:8083'
             }
         }
 
         stage('Archive Artifacts') {
             steps {
-                echo 'membre 4 - Archive Artifacts'
+                archiveArtifacts artifacts: 'frontend/dist/**',
+                                 allowEmptyArchive: false,
+                                 fingerprint: true
             }
         }
     }
